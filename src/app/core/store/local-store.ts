@@ -1,5 +1,5 @@
 // كل البيانات بتتحفظ في localStorage على نفس الجهاز.
-import { AUTO_CONFIRM_THRESHOLD } from '../constants';
+import { AUTO_CONFIRM_THRESHOLD, DAILY_LIMIT, MAX_DESC, STATUSES, TYPES } from '../constants';
 import { blobToDataUrl } from '../image';
 import type {
   Credentials, HistoryEntry, NewReport, Registration, Report, Status, Store, User,
@@ -141,8 +141,9 @@ export class LocalStore implements Store {
 
   async signUp({ name, email, password }: Registration): Promise<void> {
     const db = load();
-    const cleanName = name.trim();
-    const cleanEmail = normalizeEmail(email);
+    const cleanName = String(name ?? '').trim().slice(0, 40);
+    const cleanEmail = normalizeEmail(String(email ?? ''));
+    password = String(password ?? '');
     if (!cleanName) throw new Error('اكتب اسمك.');
     if (!/^\S+@\S+\.\S+$/.test(cleanEmail)) throw new Error('الإيميل مش صحيح.');
     if (password.length < MIN_PASSWORD) throw new Error(`كلمة السر لازم تبقى ${MIN_PASSWORD} حروف على الأقل.`);
@@ -201,12 +202,23 @@ export class LocalStore implements Store {
   }
 
   async createReport({ type, description, lat, lng, imageBlob }: NewReport): Promise<string> {
+    if (!(type in TYPES)) throw new Error('اختار نوع المشكلة.');
+    if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) {
+      throw new Error('مكان البلاغ مش صحيح.');
+    }
+    // نجهّز الصورة الأول، وبعدين نقرا البيانات، عشان منكتبش فوق تغييرات حصلت في النص
+    const imageUrl = imageBlob ? await blobToDataUrl(imageBlob) : null;
     const db = load();
     const user = db.session ? db.users[db.session] : undefined;
+    const uid = user?.uid ?? ANONYMOUS;
+    const since = startOfToday();
+    if (db.reports.filter((r) => r.userId === uid && r.createdAt >= since).length >= DAILY_LIMIT) {
+      throw new Error(`وصلت للحد اليومي (${DAILY_LIMIT} بلاغات). جرّب بكرة.`);
+    }
     const now = Date.now();
     const report: Report = {
-      id: newId(), userId: user?.uid ?? ANONYMOUS, type, description, lat, lng,
-      imageUrl: imageBlob ? await blobToDataUrl(imageBlob) : null,
+      id: newId(), userId: uid, type, description: String(description ?? '').trim().slice(0, MAX_DESC), lat, lng,
+      imageUrl,
       status: 'new', confirmations: 0, hidden: false, createdAt: now, updatedAt: now,
     };
     db.reports.push(report);
@@ -226,8 +238,9 @@ export class LocalStore implements Store {
     const db = load();
     const user = this.requireUser(db);
     const r = db.reports.find((x) => x.id === reportId);
-    if (!r) throw new Error('البلاغ مش موجود.');
+    if (!r || (r.hidden && user.role !== 'admin')) throw new Error('البلاغ مش موجود.');
     if (r.userId === user.uid) throw new Error('مش ممكن تأكّد على بلاغك أنت.');
+    if (r.status === 'resolved') throw new Error('البلاغ ده اتحلّ خلاص.');
     if (db.confirmations.some((c) => c.reportId === reportId && c.userId === user.uid)) {
       throw new Error('أكّدت على البلاغ ده قبل كده.');
     }
@@ -243,6 +256,7 @@ export class LocalStore implements Store {
     const db = load();
     const user = this.requireUser(db);
     if (user.role !== 'admin') throw new Error('المشرف بس اللي يغيّر الحالة.');
+    if (!(status in STATUSES)) throw new Error('حالة مش معروفة.');
     const r = db.reports.find((x) => x.id === reportId);
     if (!r || r.status === status) return;
     db.history.push({ reportId, from: r.status, to: status, by: user.name, at: Date.now() });

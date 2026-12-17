@@ -3,3 +3,4 @@ dist
 .angular
 *.log
 .DS_Store
+e2e-fail-*.png
