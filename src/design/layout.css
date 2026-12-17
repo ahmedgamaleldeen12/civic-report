@@ -1,0 +1,110 @@
+/* شارعنا: هيكل التطبيق (شريط علوي + شريط تبويبات تحت على الموبايل) */
+
+/* ---------- App bar ---------- */
+.appbar {
+  position: sticky; top: 0; z-index: var(--z-appbar);
+  background: var(--color-appbar);
+  color: var(--color-on-appbar);
+  padding: var(--safe-top) var(--safe-right) 0 var(--safe-left);
+}
+/* علامة الطريق المتقطعة تحت الشريط */
+.appbar::after {
+  content: ''; display: block; height: 4px;
+  background: var(--road-dash);
+  opacity: 0.95;
+}
+.appbar-inner {
+  max-width: var(--content-max); margin: 0 auto;
+  height: var(--appbar-h); padding-inline: var(--space-4);
+  display: flex; align-items: center; gap: var(--space-4);
+}
+
+.brand {
+  display: flex; align-items: center; gap: var(--space-3);
+  color: inherit; text-decoration: none; margin-inline-end: auto; min-width: 0;
+}
+.brand-mark { width: 36px; height: 36px; flex-shrink: 0; display: block; }
+.brand-text { display: grid; line-height: 1.15; }
+.brand-name { font-size: var(--text-xl); font-weight: var(--weight-bold); letter-spacing: -0.01em; }
+.brand-tagline { font-size: var(--text-xs); color: var(--color-on-appbar-muted); }
+
+.topnav { display: none; gap: var(--space-1); }
+.topnav a {
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  color: var(--color-on-appbar); text-decoration: none; font-weight: var(--weight-medium);
+  padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm);
+  transition: background var(--dur-fast) var(--ease);
+}
+.topnav a:hover { background: rgb(255 255 255 / 0.08); }
+.topnav a.active { background: rgb(255 255 255 / 0.12); box-shadow: inset 0 -3px 0 var(--signal-500); }
+
+.icon-btn {
+  display: inline-grid; place-items: center;
+  width: 44px; height: 44px; border-radius: var(--radius-pill);
+  border: 0; background: transparent; color: inherit; cursor: pointer;
+  transition: background var(--dur-fast) var(--ease);
+}
+.icon-btn:hover { background: rgb(255 255 255 / 0.1); }
+
+.demo-banner {
+  display: flex; align-items: center; justify-content: center; gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-warning-bg); color: var(--color-text);
+  font-size: var(--text-sm); font-weight: var(--weight-medium);
+  border-bottom: 1px solid var(--color-border);
+}
+.demo-banner::before {
+  content: ''; width: 18px; height: 10px; border-radius: 2px; flex-shrink: 0;
+  background: repeating-linear-gradient(-45deg, var(--signal-500) 0 4px, var(--ink-900) 4px 8px);
+}
+
+/* ---------- المحتوى ---------- */
+.page {
+  max-width: var(--content-max); margin: 0 auto;
+  padding: var(--space-4) calc(var(--space-4) + var(--safe-right)) var(--space-6) calc(var(--space-4) + var(--safe-left));
+  /* مساحة لشريط التبويبات */
+  padding-bottom: calc(var(--tabbar-h) + var(--safe-bottom) + var(--space-6));
+}
+
+/* ---------- Tab bar (الموبايل) ---------- */
+.tabbar {
+  position: fixed; inset-inline: 0; bottom: 0; z-index: var(--z-tabbar);
+  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+  height: calc(var(--tabbar-h) + var(--safe-bottom));
+  padding: 0 var(--safe-right) var(--safe-bottom) var(--safe-left);
+  background: var(--color-tabbar);
+  border-top: 1px solid var(--color-border);
+  box-shadow: 0 -4px 16px rgb(20 27 36 / 0.06);
+}
+.tab {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  color: var(--color-text-muted); text-decoration: none;
+  font-size: var(--text-xs); font-weight: var(--weight-semibold);
+  background: none; border: 0; font-family: inherit; cursor: pointer;
+}
+.tab .tab-icon {
+  display: grid; place-items: center; width: 56px; height: 30px; border-radius: var(--radius-pill);
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.tab.active { color: var(--color-text); }
+.tab.active .tab-icon { background: var(--color-primary-soft); color: var(--color-text); }
+.tab.active .tab-icon svg { stroke-width: 2.4; }
+
+/* زرار "بلّغ" في النص: دايرة صفرا بارزة */
+.tab.tab-report .tab-icon {
+  width: 52px; height: 52px; margin-top: -22px;
+  background: var(--color-primary); color: var(--color-on-primary);
+  box-shadow: var(--shadow-md), inset 0 -3px 0 var(--color-primary-edge);
+  border: 4px solid var(--color-tabbar);
+  box-sizing: content-box;
+}
+.tab.tab-report.active .tab-icon { background: var(--color-primary-hover); }
+
+@media (min-width: 768px) {
+  .topnav { display: flex; }
+  .tabbar { display: none; }
+  .page { padding-bottom: calc(var(--space-8) + var(--safe-bottom)); padding-top: var(--space-6); }
+}
+@media (max-width: 767px) {
+  .brand-tagline { display: none; }
+}

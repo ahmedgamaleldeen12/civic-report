@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">شارعنا</string>
+    <string name="title_activity_main">شارعنا</string>
+    <string name="package_name">com.shar3na.app</string>
+    <string name="custom_url_scheme">com.shar3na.app</string>
+</resources>

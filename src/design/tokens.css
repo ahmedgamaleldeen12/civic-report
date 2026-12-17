@@ -1,0 +1,201 @@
+/* ============================================================
+   شارعنا: Design tokens
+   الفكرة: لافتات الشارع. أسفلت غامق + أصفر علامات الطريق + رملي دافي.
+   الطبقة الأولى primitives (ألوان خام)، والتانية semantic (اللي الكومبوننتس بتستخدمه).
+   الكومبوننتس بتستخدم الـ semantic بس، عشان الـ dark mode يشتغل لوحده.
+   ============================================================ */
+
+:root {
+  /* ---------- Primitives ---------- */
+  /* Asphalt (رمادي مزرق) */
+  --ink-950: #0d1218;
+  --ink-900: #141b24;
+  --ink-800: #1e2733;
+  --ink-700: #2b3542;
+  --ink-600: #46505e;
+  --ink-500: #5f6875;
+  --ink-400: #8c94a0;
+  --ink-300: #c3c8cf;
+  --ink-200: #dee1e5;
+  --ink-100: #eef0f2;
+
+  /* Sand (الخلفيات) */
+  --sand-50: #fbfaf7;
+  --sand-100: #f5f2eb;
+  --sand-200: #ebe6da;
+  --sand-300: #dad2c0;
+
+  /* Signal (أصفر علامات الطريق، لون البراند) */
+  --signal-50: #fff8e1;
+  --signal-100: #ffefb8;
+  --signal-300: #ffd95a;
+  --signal-400: #ffc823;
+  --signal-500: #f2b705;
+  --signal-600: #c99400;
+  --signal-700: #8f6900;
+
+  /* Nile (روابط ومعلومات وتركيز) */
+  --nile-50: #eaf1fd;
+  --nile-300: #8fb6f5;
+  --nile-500: #2f74e0;
+  --nile-600: #1a5dc8;
+  --nile-700: #144a9e;
+
+  /* Feedback */
+  --red-50: #fdecec;
+  --red-600: #c62828;
+  --red-400: #f07070;
+  --green-50: #e8f5ec;
+  --green-600: #1e8e3e;
+
+  /* ---------- Semantic: Light ---------- */
+  color-scheme: light;
+  --color-bg: var(--sand-100);
+  --color-surface: #ffffff;
+  --color-surface-2: var(--sand-50);
+  --color-surface-sunken: var(--sand-200);
+  --color-border: var(--sand-200);
+  --color-border-strong: var(--sand-300);
+
+  --color-text: var(--ink-900);
+  --color-text-muted: var(--ink-500);
+  --color-text-subtle: var(--ink-400);
+
+  --color-primary: var(--signal-500);          /* الأزرار الأساسية */
+  --color-primary-hover: var(--signal-400);
+  --color-primary-edge: var(--signal-600);
+  --color-on-primary: var(--ink-900);
+  --color-primary-soft: var(--signal-50);
+
+  --color-accent: var(--ink-900);              /* شريط التطبيق والعناصر الغامقة */
+  --color-on-accent: #ffffff;
+
+  --color-link: var(--nile-600);
+  --color-focus: var(--nile-500);
+  --color-info-bg: var(--nile-50);
+  --color-info-edge: var(--nile-600);
+  --color-warning-bg: var(--signal-50);
+  --color-warning-edge: var(--signal-500);
+  --color-danger: var(--red-600);
+  --color-danger-bg: var(--red-50);
+  --color-success: var(--green-600);
+  --color-success-bg: var(--green-50);
+
+  --color-appbar: var(--ink-900);
+  --color-on-appbar: #ffffff;
+  --color-on-appbar-muted: var(--ink-300);
+  --color-tabbar: #ffffff;
+  --color-scrim: rgb(13 18 24 / 0.5);
+
+  /* ---------- Typography ---------- */
+  --font-sans: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, system-ui, sans-serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1.0625rem; /* 17px: مقروء على الموبايل */
+  --text-lg: 1.1875rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.625rem;
+  --text-3xl: 2rem;
+  --leading-tight: 1.3;
+  --leading-normal: 1.6;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* ---------- Spacing (4px grid) ---------- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* ---------- Shape ---------- */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  /* ---------- Elevation ---------- */
+  --shadow-sm: 0 1px 2px rgb(20 27 36 / 0.06), 0 1px 1px rgb(20 27 36 / 0.04);
+  --shadow-md: 0 4px 12px rgb(20 27 36 / 0.08), 0 1px 3px rgb(20 27 36 / 0.06);
+  --shadow-lg: 0 12px 28px rgb(20 27 36 / 0.16), 0 2px 6px rgb(20 27 36 / 0.08);
+
+  /* ---------- Controls ---------- */
+  --control-h-sm: 38px;
+  --control-h: 48px;  /* أقل حاجة لمسة مريحة */
+  --control-h-lg: 56px;
+
+  /* ---------- Motion ---------- */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --dur-fast: 120ms;
+  --dur: 200ms;
+
+  /* ---------- Layout ---------- */
+  --appbar-h: 60px;
+  --tabbar-h: 64px;
+  --content-max: 960px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+
+  /* ---------- Layers ---------- */
+  --z-map-controls: 500;
+  --z-appbar: 1000;
+  --z-tabbar: 1000;
+  --z-toast: 2000;
+
+  /* علامة الطريق المتقطعة: العنصر المميز للهوية */
+  --road-dash: repeating-linear-gradient(
+    90deg,
+    var(--signal-500) 0 28px,
+    transparent 28px 44px
+  );
+}
+
+/* ---------- Semantic: Dark ---------- */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --color-bg: var(--ink-950);
+    --color-surface: #161e28;
+    --color-surface-2: var(--ink-800);
+    --color-surface-sunken: #0a0e13;
+    --color-border: #26303c;
+    --color-border-strong: var(--ink-700);
+
+    --color-text: var(--ink-100);
+    --color-text-muted: var(--ink-400);
+    --color-text-subtle: var(--ink-500);
+
+    --color-primary: var(--signal-400);
+    --color-primary-hover: var(--signal-300);
+    --color-primary-edge: var(--signal-600);
+    --color-primary-soft: rgb(242 183 5 / 0.12);
+
+    --color-accent: var(--ink-100);
+    --color-on-accent: var(--ink-900);
+
+    --color-link: var(--nile-300);
+    --color-focus: var(--nile-300);
+    --color-info-bg: rgb(47 116 224 / 0.14);
+    --color-info-edge: var(--nile-300);
+    --color-warning-bg: rgb(242 183 5 / 0.12);
+    --color-danger: var(--red-400);
+    --color-danger-bg: rgb(198 40 40 / 0.18);
+    --color-success-bg: rgb(30 142 62 / 0.18);
+
+    --color-appbar: #0a0e13;
+    --color-tabbar: #11171f;
+
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+    --shadow-md: 0 4px 12px rgb(0 0 0 / 0.4);
+    --shadow-lg: 0 12px 28px rgb(0 0 0 / 0.55);
+  }
+}
