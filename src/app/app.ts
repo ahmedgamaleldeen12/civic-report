@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, effect, inject, untracked } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AppState } from './core/app-state';
 import { BRAND } from './core/brand';
@@ -80,6 +80,27 @@ export class App {
   protected toast = inject(Toast);
   protected readonly brand = BRAND;
   private router = inject(Router);
+
+  constructor() {
+    // لو المستخدم اتغيّر (مثلًا خرج من تاب تانية)، نطلّعه من الصفحات اللي مبقاش مسموح له بيها
+    effect(() => {
+      const browse = this.app.canBrowse();
+      const user = this.app.user();
+      const admin = this.app.isAdmin();
+      untracked(() => {
+        // قبل أول تنقّل، أو وفيه تنقّل شغّال (زي زرار الخروج)، الـ guards هي اللي بتقرّر
+        if (!this.router.navigated || this.router.currentNavigation()) return;
+        const url = this.router.url;
+        if (!browse && !/^\/(login|register)\b/.test(url)) {
+          void this.router.navigate(['/login'], { queryParams: { returnUrl: url } });
+        } else if (!user && url.startsWith('/mine')) {
+          void this.router.navigate(['/login'], { queryParams: { returnUrl: url } });
+        } else if (!admin && url.startsWith('/admin')) {
+          void this.router.navigateByUrl('/map');
+        }
+      });
+    });
+  }
 
   protected async logout(): Promise<void> {
     await this.app.store.signOut();

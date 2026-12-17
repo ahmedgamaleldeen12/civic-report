@@ -197,7 +197,7 @@ export class NewReportPage implements OnDestroy {
       if (today >= DAILY_LIMIT) throw new Error(`وصلت للحد اليومي (${DAILY_LIMIT} بلاغات). جرّب بكرة.`);
 
       if (!skipDuplicateCheck) {
-        const d = findDuplicate(this.app.reports(), { type, lat, lng });
+        const d = findDuplicate(this.app.publicReports(), { type, lat, lng });
         if (d) {
           this.dup.set(d);
           setTimeout(() => this.dupBox()?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'center' }));

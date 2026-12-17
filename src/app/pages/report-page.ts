@@ -19,7 +19,7 @@ import { HideButton, StatusSelect } from './admin-controls';
   template: `
     @if (loading()) {
       <section class="card"><p class="muted">جاري التحميل...</p></section>
-    } @else if (!report() || (report()!.hidden && !app.isAdmin())) {
+    } @else if (!report() || (report()!.hidden && !app.isAdmin() && !own())) {
       <section class="card">
         <h1>البلاغ ده مش متاح</h1>
         <a class="btn" routerLink="/map"><app-icon name="map" [size]="20" />ارجع للخريطة</a>

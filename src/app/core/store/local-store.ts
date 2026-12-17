@@ -87,6 +87,22 @@ const copyReports = (db: Db) => db.reports.map((r) => ({ ...r }));
 export class LocalStore implements Store {
   private listeners = new Set<(r: Report[]) => void>();
   private authCallback: (u: User | null) => void = () => {};
+  /** المستخدم اللي التاب دي عارفاه، عشان نعرف لو تاب تانية غيّرته */
+  private currentUid: string | null = null;
+
+  private setAuth(user: StoredUser | null): void {
+    this.currentUid = user?.uid ?? null;
+    this.authCallback(user ? publicUser(user) : null);
+  }
+
+  /** تاب تانية سجّلت دخول أو خروج: نحدّث هنا كمان */
+  private syncFromOtherTab(): void {
+    const db = load();
+    const user = db.session ? db.users[db.session] : undefined;
+    const valid = user?.passwordHash ? user : null;
+    if ((valid?.uid ?? null) !== this.currentUid) this.setAuth(valid);
+    this.notify();
+  }
 
   private notify(): void {
     const reports = copyReports(load());
@@ -108,8 +124,8 @@ export class LocalStore implements Store {
       db.session = null;
       save(db);
     }
-    onAuth(user?.passwordHash ? publicUser(user) : null);
-    window.addEventListener('storage', (e) => e.key === KEY && this.notify());
+    this.setAuth(user?.passwordHash ? user : null);
+    window.addEventListener('storage', (e) => (e.key === KEY || e.key === null) && this.syncFromOtherTab());
   }
 
   async signIn({ email, password }: Credentials): Promise<void> {
@@ -120,7 +136,7 @@ export class LocalStore implements Store {
     }
     db.session = user.uid;
     save(db);
-    this.authCallback(publicUser(user));
+    this.setAuth(user);
   }
 
   async signUp({ name, email, password }: Registration): Promise<void> {
@@ -146,14 +162,14 @@ export class LocalStore implements Store {
     db.users[user.uid] = user;
     db.session = user.uid;
     save(db);
-    this.authCallback(publicUser(user));
+    this.setAuth(user);
   }
 
   async signOut(): Promise<void> {
     const db = load();
     db.session = null;
     save(db);
-    this.authCallback(null);
+    this.setAuth(null);
   }
 
   subscribeReports(_opts: { admin: boolean }, cb: (r: Report[]) => void): () => void {
