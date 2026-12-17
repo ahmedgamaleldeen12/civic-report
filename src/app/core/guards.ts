@@ -8,6 +8,12 @@ export const authGuard: CanActivateFn = (_route, state) =>
     ? true
     : inject(Router).createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
 
+/** مسجّل دخول أو زائر، وإلا يروح لصفحة الدخول */
+export const browseGuard: CanActivateFn = (_route, state) =>
+  inject(AppState).canBrowse()
+    ? true
+    : inject(Router).createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
+
 export const adminGuard: CanActivateFn = (route, state) => {
   const app = inject(AppState);
   if (!app.user()) return authGuard(route, state);

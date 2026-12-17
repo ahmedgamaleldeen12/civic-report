@@ -4,6 +4,8 @@ import type { Report, Status, Store, User } from './models';
 import { LocalStore } from './store/local-store';
 import { Toast } from './toast';
 
+const GUEST_KEY = 'shar3na:guest';
+
 /** حالة التطبيق كلها: المستخدم، والبلاغات، والـ store المستخدم */
 @Injectable({ providedIn: 'root' })
 export class AppState {
@@ -14,6 +16,11 @@ export class AppState {
   readonly reports = signal<Report[]>([]);
   readonly isAdmin = computed(() => this.user()?.role === 'admin');
   readonly publicReports = computed(() => this.reports().filter((r) => !r.hidden));
+
+  /** زائر من غير حساب: يشوف الخريطة ويبلّغ، بس ميأكّدش ومعندوش "بلاغاتي" */
+  readonly guest = signal(sessionStorage.getItem(GUEST_KEY) === '1');
+  /** مسجّل دخول أو زائر: يقدر يدخل التطبيق */
+  readonly canBrowse = computed(() => !!this.user() || this.guest());
 
   // آخر مكان كانت الخريطة الرئيسية واقفة عليه
   mapCenter: [number, number] | null = null;
@@ -28,6 +35,7 @@ export class AppState {
       this.store.init((user) => {
         const roleChanged = first || (this.user()?.role ?? null) !== (user?.role ?? null);
         this.user.set(user);
+        if (user) this.setGuest(false);
         if (roleChanged) this.subscribe();
         if (first) {
           first = false;
@@ -35,6 +43,12 @@ export class AppState {
         }
       });
     });
+  }
+
+  setGuest(on: boolean): void {
+    this.guest.set(on);
+    if (on) sessionStorage.setItem(GUEST_KEY, '1');
+    else sessionStorage.removeItem(GUEST_KEY);
   }
 
   private subscribe(): void {

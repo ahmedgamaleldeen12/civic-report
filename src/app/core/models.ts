@@ -5,6 +5,7 @@ export type Role = 'resident' | 'admin';
 export interface User {
   uid: string;
   name: string;
+  email?: string;
   role: Role;
 }
 
@@ -41,14 +42,19 @@ export interface NewReport {
 }
 
 export interface Credentials {
-  name?: string;
-  admin?: boolean;
+  email: string;
+  password: string;
+}
+
+export interface Registration extends Credentials {
+  name: string;
 }
 
 /** واجهة التخزين (localStorage) */
 export interface Store {
   init(onAuth: (user: User | null) => void): void;
   signIn(data: Credentials): Promise<void>;
+  signUp(data: Registration): Promise<void>;
   signOut(): Promise<void>;
   subscribeReports(
     opts: { admin: boolean },

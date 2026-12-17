@@ -11,7 +11,7 @@ npm install
 npm start          # ng serve على http://localhost:4200
 ```
 
-افتح الرابط اللي هيظهر. كل البيانات (المستخدمين والبلاغات والصور) بتتحفظ في **localStorage** على نفس الجهاز، ومفيش سيرفر. عشان تدخل لوحة المشرف، علّم على "ادخل كمشرف" وإنت بتسجّل دخول.
+افتح الرابط اللي هيظهر. كل البيانات (المستخدمين والبلاغات والصور) بتتحفظ في **localStorage** على نفس الجهاز، ومفيش سيرفر. أول شاشة هي الدخول / الحساب الجديد (إيميل وكلمة سر). **أول حساب يتعمل على الجهاز بيبقى المشرف**، والباقي سكان عاديين. وممكن تضغط **"بلّغ من غير حساب"**: الزائر يشوف الخريطة ويبلّغ، والبلاغ بيتسجّل مجهول (من غير صاحب)، بس ميقدرش يأكّد على بلاغات ومعندوش "بلاغاتي".
 
 > الكاميرا والـ GPS على الموبايل محتاجين HTTPS. للتجربة من متصفح الموبايل استخدم `npm start` على نفس الشبكة مع نفق HTTPS (زي `ngrok`)، أو ارفع نسخة الويب (شوف "نسخة الويب" تحت).
 
@@ -38,7 +38,7 @@ npm run cap:sync   # build + نسخ الملفات للمشروعين من غي�
 
 | المتطلب | مكانه في الكود |
 | --- | --- |
-| تسجيل دخول (بالاسم) | `core/store/local-store.ts`: `signIn` |
+| دخول وحساب جديد (إيميل وكلمة سر) | `pages/login-page.ts` + `core/store/local-store.ts`: `signIn` و`signUp` |
 | بلاغ بصورة ونوع ووصف وموقع GPS، والدبوس يتحرك | `pages/new-report-page.ts` |
 | تصوير بكاميرا الموبايل وتحديد الموقع | `core/native.ts` (Capacitor) |
 | ضغط الصورة لأقل من 500 كيلوبايت | `core/image.ts` |
@@ -61,7 +61,7 @@ npm run cap:sync   # build + نسخ الملفات للمشروعين من غي�
 
 - `src/app/core/`: الأنواع (`models.ts`) والثوابت والأدوات، و`app-state.ts` (المستخدم والبلاغات كـ signals)
 - `src/app/core/store/local-store.ts`: التخزين في localStorage، وبيطبّق الواجهة `Store`
-- `src/app/pages/`: صفحة لكل route (`#/map` و`#/login` و`#/new` و`#/report/:id` و`#/mine` و`#/admin`)
+- `src/app/pages/`: صفحة لكل route (`#/login` و`#/register` و`#/map` و`#/new` و`#/report/:id` و`#/mine` و`#/admin`)
 - `src/app/shared/ui.ts`: شارة الحالة وشارة النوع والصورة. و`shared/icon.ts`: الأيقونات واللوجو
 - `src/design/`: نظام التصميم (tokens وlayout وcomponents). التفاصيل في [DESIGN.md](DESIGN.md)
 
@@ -69,7 +69,7 @@ npm run cap:sync   # build + نسخ الملفات للمشروعين من غي�
 
 كل البيانات في مفتاح واحد `shar3na:v1`:
 
-- `users`: `uid` و`name` و`role` (resident / admin)
+- `users`: `uid` و`name` و`email` و`role` (resident / admin)، وكلمة السر متخزّنة كـ hash (SHA-256 مع salt)
 - `session`: الـ id بتاع المستخدم اللي داخل
 - `reports`: `userId` و`type` و`description` و`imageUrl` (الصورة كـ data URL) و`lat` و`lng` و`status` و`confirmations` و`hidden` و`createdAt` و`updatedAt` و`resolvedAt`
 - `confirmations`: `reportId` و`userId`، فمينفعش تأكيد مرتين

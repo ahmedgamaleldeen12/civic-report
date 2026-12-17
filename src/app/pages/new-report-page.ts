@@ -90,6 +90,8 @@ const PHOTO_HINT = 'اضغط هنا للتصوير أو اختيار صورة';
             <div class="actions">
               @if (d.report.userId === app.user()?.uid) {
                 <a class="btn" [routerLink]="['/report', d.report.id]">ده بلاغك، افتحه</a>
+              } @else if (!app.user()) {
+                <a class="btn" [routerLink]="['/report', d.report.id]">افتح البلاغ ده</a>
               } @else {
                 <button type="button" class="btn primary" [disabled]="busy()" (click)="confirmDuplicate(d)">
                   تأكّد عليه بدل بلاغ جديد

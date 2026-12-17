@@ -1,28 +1,75 @@
-import { Component, effect, inject, input, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, computed, effect, inject, input, signal } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 import { AppState } from '../core/app-state';
 import { BRAND } from '../core/brand';
 import { Toast } from '../core/toast';
 import { Logo } from '../shared/icon';
 
+/** صفحة البداية: دخول (#/login) أو حساب جديد (#/register) */
 @Component({
   selector: 'app-login-page',
-  imports: [Logo],
+  imports: [Logo, RouterLink],
   template: `
-    <section class="card narrow">
-      <div class="card-header">
+    <div class="auth">
+      <header class="auth-hero">
         <app-logo />
-        <div>
-          <div class="eyebrow">{{ brand.name }}</div>
-          <h1>أهلًا بيك</h1>
-        </div>
+        <h1 class="auth-brand">{{ brand.name }}</h1>
+        <p class="auth-tagline">{{ brand.tagline }}</p>
+      </header>
+
+      <section class="card auth-card">
+        <nav class="segmented" aria-label="دخول أو حساب جديد">
+          <a routerLink="/login" [class.active]="!isRegister()" [queryParams]="query()" replaceUrl>دخول</a>
+          <a routerLink="/register" [class.active]="isRegister()" [queryParams]="query()" replaceUrl>حساب جديد</a>
+        </nav>
+
+        <h2 class="auth-title">{{ isRegister() ? 'اعمل حساب جديد' : 'أهلًا بيك تاني' }}</h2>
+
+        <form class="form" (submit)="submit($event, form)" #form>
+          @if (isRegister()) {
+            <label>اسمك<input name="name" required maxlength="40" autocomplete="name" /></label>
+          }
+          <label>
+            الإيميل
+            <input name="email" type="email" required autocomplete="email" inputmode="email" dir="ltr" />
+          </label>
+          <label>
+            كلمة السر
+            <input
+              name="password"
+              type="password"
+              required
+              minlength="6"
+              dir="ltr"
+              [attr.autocomplete]="isRegister() ? 'new-password' : 'current-password'"
+            />
+          </label>
+          @if (isRegister()) {
+            <label>
+              تأكيد كلمة السر
+              <input name="confirm" type="password" required minlength="6" dir="ltr" autocomplete="new-password" />
+            </label>
+          }
+          <button class="btn primary big" [disabled]="busy()">
+            {{ isRegister() ? 'اعمل الحساب' : 'دخول' }}
+          </button>
+        </form>
+
+        <p class="auth-switch">
+          @if (isRegister()) {
+            عندك حساب؟ <a class="link" routerLink="/login" [queryParams]="query()" replaceUrl>سجّل دخول</a>
+          } @else {
+            معندكش حساب؟ <a class="link" routerLink="/register" [queryParams]="query()" replaceUrl>اعمل حساب جديد</a>
+          }
+        </p>
+      </section>
+
+      <div class="auth-guest">
+        <span>أو</span>
+        <button type="button" class="btn ghost big" (click)="continueAsGuest()">بلّغ من غير حساب</button>
+        <p class="hint">بلاغك هيبقى مجهول، ومش هتقدر تأكّد على بلاغات الجيران.</p>
       </div>
-      <form class="form" (submit)="submit($event, form)" #form>
-        <label>اسمك<input name="name" required maxlength="40" autocomplete="name" /></label>
-        <label class="check"><input type="checkbox" name="admin" /> ادخل كمشرف</label>
-        <button class="btn primary big" [disabled]="busy()">دخول</button>
-      </form>
-    </section>
+    </div>
   `,
 })
 export class LoginPage {
@@ -32,6 +79,9 @@ export class LoginPage {
 
   protected readonly brand = BRAND;
   readonly returnUrl = input<string>(); // من ?returnUrl=
+  readonly register = input<boolean>(false); // من data في الـ route
+  protected readonly isRegister = computed(() => !!this.register());
+  protected readonly query = computed(() => (this.returnUrl() ? { returnUrl: this.returnUrl() } : {}));
   protected readonly busy = signal(false);
 
   constructor() {
@@ -41,12 +91,28 @@ export class LoginPage {
     });
   }
 
+  protected continueAsGuest(): void {
+    this.app.setGuest(true);
+    this.router.navigateByUrl(this.returnUrl() || '/new', { replaceUrl: true });
+  }
+
   protected async submit(event: Event, form: HTMLFormElement): Promise<void> {
     event.preventDefault();
     const fd = new FormData(form);
-    const data = { name: String(fd.get('name') ?? ''), admin: fd.has('admin') };
+    const get = (k: string) => String(fd.get(k) ?? '');
+    const creds = { email: get('email'), password: get('password') };
+
+    if (this.isRegister() && creds.password !== get('confirm')) {
+      this.toast.show('كلمتين السر مش زي بعض.', 'error');
+      return;
+    }
+
     this.busy.set(true);
-    await this.toast.guard(() => this.app.store.signIn(data));
+    await this.toast.guard(() =>
+      this.isRegister()
+        ? this.app.store.signUp({ ...creds, name: get('name') })
+        : this.app.store.signIn(creds),
+    );
     this.busy.set(false);
   }
 }

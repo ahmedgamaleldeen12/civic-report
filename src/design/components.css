@@ -300,3 +300,40 @@ label.check input { width: 22px; height: 22px; min-height: 0; padding: 0; accent
   .card { padding: var(--space-4); border-radius: var(--radius-md); }
   h1 { font-size: var(--text-xl); }
 }
+
+/* ---------- صفحة البداية: دخول / حساب جديد ---------- */
+.auth {
+  min-height: 100dvh;
+  display: flex; flex-direction: column; align-items: center;
+  padding: calc(var(--space-10) + var(--safe-top, 0px)) var(--space-4) calc(var(--space-8) + var(--safe-bottom, 0px));
+  background:
+    linear-gradient(to bottom, var(--color-accent) 0 260px, transparent 260px),
+    var(--color-bg);
+}
+.auth-hero { text-align: center; color: var(--color-on-accent); margin-bottom: var(--space-6); }
+.auth-hero .brand-mark { width: 72px; height: 72px; }
+.auth-brand { margin: var(--space-3) 0 var(--space-1); font-size: var(--text-2xl); color: inherit; }
+.auth-tagline { margin: 0; opacity: 0.8; }
+.auth-hero::after {
+  content: ''; display: block; width: 72px; height: 6px; margin: var(--space-4) auto 0; border-radius: 3px;
+  background: repeating-linear-gradient(-45deg, var(--signal-500) 0 6px, transparent 6px 12px);
+}
+.auth-card { width: 100%; max-width: 440px; padding: var(--space-6) var(--space-5); box-shadow: var(--shadow-md, var(--shadow-sm)); }
+.auth-title { margin: var(--space-5) 0 var(--space-4); font-size: var(--text-xl); }
+.auth-switch { text-align: center; margin: var(--space-2) 0 0; color: var(--color-text-muted); }
+
+.segmented {
+  display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-1);
+  padding: var(--space-1); border-radius: var(--radius-pill);
+  background: var(--color-surface-2); border: 1px solid var(--color-border);
+}
+.segmented a {
+  display: grid; place-items: center; min-height: 40px; border-radius: var(--radius-pill);
+  color: var(--color-text-muted); font-weight: var(--weight-bold); text-decoration: none;
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+.segmented a.active { background: var(--color-primary); color: var(--color-on-primary); }
+
+.auth-guest { width: 100%; max-width: 440px; text-align: center; margin-top: var(--space-4); }
+.auth-guest > span { display: block; color: var(--color-text-muted); font-size: var(--text-sm); }
+.auth-guest .btn { border-color: var(--color-border); }

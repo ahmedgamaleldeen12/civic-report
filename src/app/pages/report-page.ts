@@ -53,9 +53,11 @@ import { HideButton, StatusSelect } from './admin-controls';
         </ul>
 
         @if (!app.user()) {
-          <a class="btn primary big" routerLink="/login" [queryParams]="{ returnUrl: '/report/' + r.id }">
-            سجّل دخول عشان تأكّد
-          </a>
+          @if (r.status !== 'resolved') {
+            <a class="btn primary big" routerLink="/login" [queryParams]="{ returnUrl: '/report/' + r.id }">
+              سجّل دخول عشان تأكّد
+            </a>
+          }
         } @else if (own()) {
           <p class="note">ده بلاغك. الجيران هيأكّدوا عليه.</p>
         } @else if (confirmed()) {

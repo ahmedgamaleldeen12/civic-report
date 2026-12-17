@@ -2,14 +2,20 @@
 import { AUTO_CONFIRM_THRESHOLD } from '../constants';
 import { blobToDataUrl } from '../image';
 import type {
-  Credentials, HistoryEntry, NewReport, Report, Status, Store, User,
+  Credentials, HistoryEntry, NewReport, Registration, Report, Status, Store, User,
 } from '../models';
 import { startOfToday } from '../utils';
 
 const KEY = 'shar3na:v1';
 
+/** المستخدم زي ما هو متخزّن: معاه الـ salt والـ hash بتاع كلمة السر */
+interface StoredUser extends User {
+  salt?: string;
+  passwordHash?: string;
+}
+
 interface Db {
-  users: Record<string, User>;
+  users: Record<string, StoredUser>;
   session: string | null;
   reports: Report[];
   confirmations: { reportId: string; userId: string; createdAt: number }[];
@@ -52,6 +58,29 @@ function dropSeed(db: Db): Db {
   return db;
 }
 
+const MIN_PASSWORD = 6;
+/** صاحب البلاغات اللي اتعملت من غير حساب */
+const ANONYMOUS = 'anonymous';
+
+const normalizeEmail = (email: string) => email.trim().toLowerCase();
+
+const findByEmail = (db: Db, email: string) =>
+  Object.values(db.users).find((u) => u.email && u.email === normalizeEmail(email));
+
+const publicUser = ({ uid, name, email, role }: StoredUser): User => ({ uid, name, email, role });
+
+/** SHA-256 لو متاح (HTTPS / localhost / التطبيق)، وإلا hash بسيط */
+async function hashPassword(password: string, salt: string): Promise<string> {
+  const input = `${salt}:${password}`;
+  if (globalThis.crypto?.subtle) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(input));
+    return Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, '0')).join('');
+  }
+  let h = 0x811c9dc5;
+  for (let i = 0; i < input.length; i++) h = Math.imul(h ^ input.charCodeAt(i), 0x01000193);
+  return `fnv:${(h >>> 0).toString(16)}`;
+}
+
 const newId = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 const copyReports = (db: Db) => db.reports.map((r) => ({ ...r }));
 
@@ -73,23 +102,51 @@ export class LocalStore implements Store {
   init(onAuth: (u: User | null) => void): void {
     this.authCallback = onAuth;
     const db = load();
-    onAuth(db.session ? { ...db.users[db.session] } : null);
+    const user = db.session ? db.users[db.session] : undefined;
+    // الحسابات القديمة (بالاسم بس) لازم تعمل حساب بإيميل وكلمة سر
+    if (user && !user.passwordHash) {
+      db.session = null;
+      save(db);
+    }
+    onAuth(user?.passwordHash ? publicUser(user) : null);
     window.addEventListener('storage', (e) => e.key === KEY && this.notify());
   }
 
-  async signIn({ name, admin }: Credentials): Promise<void> {
+  async signIn({ email, password }: Credentials): Promise<void> {
     const db = load();
-    const clean = String(name || '').trim();
-    if (!clean) throw new Error('اكتب اسمك.');
-    let user = Object.values(db.users).find((u) => u.name === clean && u.uid !== 'seed');
-    if (!user) {
-      user = { uid: newId(), name: clean, role: 'resident' };
-      db.users[user.uid] = user;
+    const user = findByEmail(db, email);
+    if (!user?.passwordHash || !user.salt || (await hashPassword(password, user.salt)) !== user.passwordHash) {
+      throw new Error('الإيميل أو كلمة السر غلط.');
     }
-    user.role = admin ? 'admin' : 'resident';
     db.session = user.uid;
     save(db);
-    this.authCallback({ ...user });
+    this.authCallback(publicUser(user));
+  }
+
+  async signUp({ name, email, password }: Registration): Promise<void> {
+    const db = load();
+    const cleanName = name.trim();
+    const cleanEmail = normalizeEmail(email);
+    if (!cleanName) throw new Error('اكتب اسمك.');
+    if (!/^\S+@\S+\.\S+$/.test(cleanEmail)) throw new Error('الإيميل مش صحيح.');
+    if (password.length < MIN_PASSWORD) throw new Error(`كلمة السر لازم تبقى ${MIN_PASSWORD} حروف على الأقل.`);
+    if (findByEmail(db, cleanEmail)) throw new Error('الإيميل ده عنده حساب بالفعل. سجّل دخول.');
+
+    const salt = newId();
+    // أول حساب على الجهاز بيبقى المشرف
+    const isFirst = !Object.values(db.users).some((u) => u.passwordHash);
+    const user: StoredUser = {
+      uid: newId(),
+      name: cleanName,
+      email: cleanEmail,
+      role: isFirst ? 'admin' : 'resident',
+      salt,
+      passwordHash: await hashPassword(password, salt),
+    };
+    db.users[user.uid] = user;
+    db.session = user.uid;
+    save(db);
+    this.authCallback(publicUser(user));
   }
 
   async signOut(): Promise<void> {
@@ -121,17 +178,18 @@ export class LocalStore implements Store {
 
   async countMyReportsToday(): Promise<number> {
     const db = load();
-    const user = this.requireUser(db);
+    // الزائر بيتحسب عليه كل البلاغات المجهولة على الجهاز ده
+    const uid = db.session ? db.users[db.session]?.uid ?? ANONYMOUS : ANONYMOUS;
     const since = startOfToday();
-    return db.reports.filter((r) => r.userId === user.uid && r.createdAt >= since).length;
+    return db.reports.filter((r) => r.userId === uid && r.createdAt >= since).length;
   }
 
   async createReport({ type, description, lat, lng, imageBlob }: NewReport): Promise<string> {
     const db = load();
-    const user = this.requireUser(db);
+    const user = db.session ? db.users[db.session] : undefined;
     const now = Date.now();
     const report: Report = {
-      id: newId(), userId: user.uid, type, description, lat, lng,
+      id: newId(), userId: user?.uid ?? ANONYMOUS, type, description, lat, lng,
       imageUrl: imageBlob ? await blobToDataUrl(imageBlob) : null,
       status: 'new', confirmations: 0, hidden: false, createdAt: now, updatedAt: now,
     };
