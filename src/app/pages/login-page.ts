@@ -68,6 +68,7 @@ import { Logo } from '../shared/icon';
         <span>أو</span>
         <button type="button" class="btn ghost big" (click)="continueAsGuest()">بلّغ من غير حساب</button>
         <p class="hint">بلاغك هيبقى مجهول، ومش هتقدر تأكّد على بلاغات الجيران.</p>
+        <a class="link" routerLink="/about">عن المشروع</a>
       </div>
     </div>
   `,

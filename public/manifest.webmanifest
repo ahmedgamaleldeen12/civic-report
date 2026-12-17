@@ -4,7 +4,7 @@
   "description": "صوّر المشكلة، وهتظهر على الخريطة، والجيران يأكّدوا عليها.",
   "lang": "ar",
   "dir": "rtl",
-  "start_url": "./#/map",
+  "start_url": "./",
   "display": "standalone",
   "background_color": "#f5f2eb",
   "theme_color": "#141b24",

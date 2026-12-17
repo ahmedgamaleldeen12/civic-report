@@ -29,6 +29,9 @@ import { Icon, Logo } from './shared/icon';
               <a routerLink="/admin" routerLinkActive="active"><app-icon name="shield" [size]="20" />المشرف</a>
             }
           </nav>
+          <a class="icon-btn" routerLink="/about" title="عن المشروع" aria-label="عن المشروع">
+            <app-icon name="info" />
+          </a>
           @if (app.user()) {
             <button class="icon-btn" (click)="logout()" title="خروج" aria-label="خروج">
               <app-icon name="logout" />
@@ -91,7 +94,7 @@ export class App {
         // قبل أول تنقّل، أو وفيه تنقّل شغّال (زي زرار الخروج)، الـ guards هي اللي بتقرّر
         if (!this.router.navigated || this.router.currentNavigation()) return;
         const url = this.router.url;
-        if (!browse && !/^\/(login|register)\b/.test(url)) {
+        if (!browse && !/^\/(login|register|about)\b/.test(url)) {
           void this.router.navigate(['/login'], { queryParams: { returnUrl: url } });
         } else if (!user && url.startsWith('/mine')) {
           void this.router.navigate(['/login'], { queryParams: { returnUrl: url } });
