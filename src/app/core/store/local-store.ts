@@ -1,14 +1,14 @@
 // كل البيانات بتتحفظ في localStorage على نفس الجهاز.
-import { AUTO_CONFIRM_THRESHOLD, DEFAULT_CENTER } from '../constants';
+import { AUTO_CONFIRM_THRESHOLD } from '../constants';
 import { blobToDataUrl } from '../image';
 import type {
-  Credentials, HistoryEntry, NewReport, Report, ReportType, Status, Store, User,
+  Credentials, HistoryEntry, NewReport, Report, Status, Store, User,
 } from '../models';
 import { startOfToday } from '../utils';
 
 const KEY = 'shar3na:v1';
 
-interface DemoDb {
+interface Db {
   users: Record<string, User>;
   session: string | null;
   reports: Report[];
@@ -16,55 +16,44 @@ interface DemoDb {
   history: HistoryEntry[];
 }
 
-function seed(): DemoDb {
-  const now = Date.now();
-  const [lat, lng] = DEFAULT_CENTER;
-  const mk = (
-    id: string, type: ReportType, status: Status, dLat: number, dLng: number,
-    desc: string, conf: number, hoursAgo: number,
-  ): Report => ({
-    id, userId: 'seed', type, status, description: desc, imageUrl: null,
-    lat: lat + dLat, lng: lng + dLng, confirmations: conf, hidden: false,
-    createdAt: now - hoursAgo * 3600e3,
-    updatedAt: now - hoursAgo * 3600e3,
-    resolvedAt: status === 'resolved' ? now - (hoursAgo - 72) * 3600e3 : null,
-  });
-  return {
-    users: { seed: { uid: 'seed', name: 'مستخدم تجريبي', role: 'resident' } },
-    session: null,
-    reports: [
-      mk('demo1', 'pothole', 'confirmed', 0.004, 0.006, 'حفرة كبيرة قدام المدرسة', 4, 50),
-      mk('demo2', 'garbage', 'new', -0.006, 0.002, 'زبالة متراكمة جنب الجامع', 1, 20),
-      mk('demo3', 'lighting', 'in_progress', 0.002, -0.008, 'عمود نور واقع', 3, 80),
-      mk('demo4', 'water', 'resolved', -0.003, -0.004, 'تسريب مية في الشارع', 5, 200),
-    ],
-    confirmations: [],
-    history: [],
-  };
+function empty(): Db {
+  return { users: {}, session: null, reports: [], confirmations: [], history: [] };
 }
 
-function save(db: DemoDb): void {
+function save(db: Db): void {
   try {
     localStorage.setItem(KEY, JSON.stringify(db));
   } catch {
-    throw new Error('مساحة التخزين خلصت. امسح البيانات من صفحة المشرف.');
+    throw new Error('مساحة التخزين على الجهاز خلصت.');
   }
 }
 
-function load(): DemoDb {
+function load(): Db {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return JSON.parse(raw) as DemoDb;
+    if (raw) return dropSeed(JSON.parse(raw) as Db);
   } catch {
     /* بيانات تالفة أو التخزين مقفول */
   }
-  const db = seed();
+  const db = empty();
+  save(db);
+  return db;
+}
+
+/** بيشيل البلاغات التجريبية القديمة من البيانات المتخزّنة قبل كده */
+function dropSeed(db: Db): Db {
+  if (!db.users['seed']) return db;
+  const ids = new Set(db.reports.filter((r) => r.userId === 'seed').map((r) => r.id));
+  delete db.users['seed'];
+  db.reports = db.reports.filter((r) => !ids.has(r.id));
+  db.confirmations = db.confirmations.filter((c) => !ids.has(c.reportId));
+  db.history = db.history.filter((h) => !h.reportId || !ids.has(h.reportId));
   save(db);
   return db;
 }
 
 const newId = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
-const copyReports = (db: DemoDb) => db.reports.map((r) => ({ ...r }));
+const copyReports = (db: Db) => db.reports.map((r) => ({ ...r }));
 
 export class LocalStore implements Store {
   private listeners = new Set<(r: Report[]) => void>();
@@ -75,7 +64,7 @@ export class LocalStore implements Store {
     this.listeners.forEach((fn) => fn(reports));
   }
 
-  private requireUser(db: DemoDb): User {
+  private requireUser(db: Db): User {
     const user = db.session ? db.users[db.session] : undefined;
     if (!user) throw new Error('لازم تسجّل دخول الأول.');
     return user;
@@ -206,12 +195,5 @@ export class LocalStore implements Store {
     return load()
       .history.filter((h) => h.reportId === reportId)
       .sort((a, b) => b.at - a.at);
-  }
-
-  async resetDemo(): Promise<void> {
-    localStorage.removeItem(KEY);
-    const db = load();
-    this.authCallback(db.session ? { ...db.users[db.session] } : null);
-    this.notify();
   }
 }

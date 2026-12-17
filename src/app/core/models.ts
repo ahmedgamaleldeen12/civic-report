@@ -64,5 +64,4 @@ export interface Store {
   setStatus(reportId: string, status: Status): Promise<void>;
   setHidden(reportId: string, hidden: boolean): Promise<void>;
   getHistory(reportId: string): Promise<HistoryEntry[]>;
-  resetDemo?(): Promise<void>;
 }

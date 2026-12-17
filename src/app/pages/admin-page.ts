@@ -2,7 +2,6 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AppState } from '../core/app-state';
 import { STATUSES, STATUS_ORDER } from '../core/constants';
-import { Toast } from '../core/toast';
 import { byPriority, formatDate } from '../core/utils';
 import { ReportPhoto, TypeChip } from '../shared/ui';
 import { HideButton, StatusSelect } from './admin-controls';
@@ -26,7 +25,6 @@ import { HideButton, StatusSelect } from './admin-controls';
           <input type="checkbox" [checked]="onlyHidden()" (change)="onlyHidden.set($any($event.target).checked)" />
           المخفي بس
         </label>
-        <button class="btn small" (click)="reset()">امسح كل البيانات</button>
       </div>
 
       <div class="stats">
@@ -66,7 +64,6 @@ import { HideButton, StatusSelect } from './admin-controls';
 })
 export class AdminPage {
   protected app = inject(AppState);
-  private toast = inject(Toast);
   protected readonly fmt = formatDate;
   protected readonly statuses = STATUSES;
   protected readonly statusKeys = STATUS_ORDER;
@@ -93,9 +90,4 @@ export class AdminPage {
       .filter((r) => (!this.fStatus() || r.status === this.fStatus()) && (!this.onlyHidden() || r.hidden))
       .sort(byPriority),
   );
-
-  protected async reset(): Promise<void> {
-    await this.app.store.resetDemo?.();
-    this.toast.show('البيانات رجعت للبداية.');
-  }
 }

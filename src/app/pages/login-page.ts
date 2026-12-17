@@ -17,7 +17,6 @@ import { Logo } from '../shared/icon';
           <h1>أهلًا بيك</h1>
         </div>
       </div>
-      <p class="note">البيانات بتتحفظ على الجهاز ده بس.</p>
       <form class="form" (submit)="submit($event, form)" #form>
         <label>اسمك<input name="name" required maxlength="40" autocomplete="name" /></label>
         <label class="check"><input type="checkbox" name="admin" /> ادخل كمشرف</label>
