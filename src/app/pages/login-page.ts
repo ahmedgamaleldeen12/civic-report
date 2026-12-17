@@ -14,41 +14,15 @@ import { Logo } from '../shared/icon';
         <app-logo />
         <div>
           <div class="eyebrow">{{ brand.name }}</div>
-          <h1>{{ signUp() ? 'حساب جديد' : 'أهلًا بيك' }}</h1>
+          <h1>أهلًا بيك</h1>
         </div>
       </div>
-      @if (app.isDemo()) {
-        <p class="note">
-          ده <b>وضع التجربة</b>: البيانات بتتحفظ على الجهاز ده بس. عشان تشغّله بجد، حط بيانات Supabase في
-          <code>src/app/core/config.ts</code>.
-        </p>
-        <form class="form" (submit)="submit($event, form)" #form>
-          <label>اسمك<input name="name" required maxlength="40" autocomplete="name" /></label>
-          <label class="check"><input type="checkbox" name="admin" /> ادخل كمشرف (للتجربة)</label>
-          <button class="btn primary big" [disabled]="busy()">دخول</button>
-        </form>
-      } @else {
-        <form class="form" (submit)="submit($event, form)" #form>
-          @if (signUp()) {
-            <label>اسمك<input name="name" required maxlength="40" autocomplete="name" /></label>
-          }
-          <label>الإيميل<input name="email" type="email" required autocomplete="email" /></label>
-          <label>
-            كلمة السر
-            <input
-              name="password"
-              type="password"
-              required
-              minlength="6"
-              [attr.autocomplete]="signUp() ? 'new-password' : 'current-password'"
-            />
-          </label>
-          <button class="btn primary big" [disabled]="busy()">{{ signUp() ? 'اعمل الحساب' : 'دخول' }}</button>
-        </form>
-        <button class="link" (click)="signUp.set(!signUp())">
-          {{ signUp() ? 'عندك حساب؟ سجّل دخول' : 'معندكش حساب؟ اعمل حساب جديد' }}
-        </button>
-      }
+      <p class="note">البيانات بتتحفظ على الجهاز ده بس.</p>
+      <form class="form" (submit)="submit($event, form)" #form>
+        <label>اسمك<input name="name" required maxlength="40" autocomplete="name" /></label>
+        <label class="check"><input type="checkbox" name="admin" /> ادخل كمشرف</label>
+        <button class="btn primary big" [disabled]="busy()">دخول</button>
+      </form>
     </section>
   `,
 })
@@ -59,7 +33,6 @@ export class LoginPage {
 
   protected readonly brand = BRAND;
   readonly returnUrl = input<string>(); // من ?returnUrl=
-  protected readonly signUp = signal(false);
   protected readonly busy = signal(false);
 
   constructor() {
@@ -72,22 +45,9 @@ export class LoginPage {
   protected async submit(event: Event, form: HTMLFormElement): Promise<void> {
     event.preventDefault();
     const fd = new FormData(form);
-    const data = {
-      name: String(fd.get('name') ?? ''),
-      email: String(fd.get('email') ?? ''),
-      password: String(fd.get('password') ?? ''),
-      admin: fd.has('admin'),
-    };
+    const data = { name: String(fd.get('name') ?? ''), admin: fd.has('admin') };
     this.busy.set(true);
-    await this.toast.guard(async () => {
-      if (!this.signUp()) return this.app.store.signIn(data);
-      const { confirmEmail } = await this.app.store.signUp(data);
-      if (confirmEmail) {
-        // تأكيد الإيميل مفعّل في Supabase: يأكّد وبعدين يسجّل دخول
-        this.signUp.set(false);
-        this.toast.show('بعتنالك إيميل. اضغط على اللينك اللي فيه، وبعدين سجّل دخول.');
-      }
-    });
+    await this.toast.guard(() => this.app.store.signIn(data));
     this.busy.set(false);
   }
 }

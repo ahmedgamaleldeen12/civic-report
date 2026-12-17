@@ -26,9 +26,7 @@ import { HideButton, StatusSelect } from './admin-controls';
           <input type="checkbox" [checked]="onlyHidden()" (change)="onlyHidden.set($any($event.target).checked)" />
           المخفي بس
         </label>
-        @if (app.isDemo()) {
-          <button class="btn small" (click)="reset()">امسح بيانات التجربة</button>
-        }
+        <button class="btn small" (click)="reset()">امسح كل البيانات</button>
       </div>
 
       <div class="stats">
@@ -98,6 +96,6 @@ export class AdminPage {
 
   protected async reset(): Promise<void> {
     await this.app.store.resetDemo?.();
-    this.toast.show('رجعت بيانات التجربة للبداية.');
+    this.toast.show('البيانات رجعت للبداية.');
   }
 }

@@ -1,5 +1,4 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { isBackendConfigured } from './config';
 import { STATUSES } from './constants';
 import type { Report, Status, Store, User } from './models';
 import { LocalStore } from './store/local-store';
@@ -10,12 +9,11 @@ import { Toast } from './toast';
 export class AppState {
   private toast = inject(Toast);
 
-  store!: Store;
+  readonly store: Store = new LocalStore();
   readonly user = signal<User | null>(null);
   readonly reports = signal<Report[]>([]);
   readonly isAdmin = computed(() => this.user()?.role === 'admin');
   readonly publicReports = computed(() => this.reports().filter((r) => !r.hidden));
-  readonly isDemo = signal(false);
 
   // آخر مكان كانت الخريطة الرئيسية واقفة عليه
   mapCenter: [number, number] | null = null;
@@ -25,12 +23,6 @@ export class AppState {
 
   /** بيخلص لما نعرف المستخدم مسجّل ولا لأ (أول رد من الـ auth) */
   async boot(): Promise<void> {
-    // Supabase بيتحمّل بس لو الإعدادات موجودة، عشان وضع التجربة يفضل خفيف
-    this.store = isBackendConfigured
-      ? new (await import('./store/supabase-store')).SupabaseStore()
-      : new LocalStore();
-    this.isDemo.set(this.store.mode === 'demo');
-
     await new Promise<void>((resolve) => {
       let first = true;
       this.store.init((user) => {

@@ -39,10 +39,6 @@ import { Icon, Logo } from './shared/icon';
       </div>
     </header>
 
-    @if (app.isDemo()) {
-      <div class="demo-banner">وضع التجربة: البيانات محفوظة على الجهاز ده بس</div>
-    }
-
     <main class="page"><router-outlet /></main>
 
     <nav class="tabbar" aria-label="التنقل">

@@ -11,10 +11,7 @@
     "watch": "ng build --watch --configuration development",
     "cap:sync": "ng build && cap sync",
     "android": "ng build && cap sync android && cap open android",
-    "ios": "ng build && cap sync ios && cap open ios",
-    "db:start": "supabase start",
-    "db:stop": "supabase stop",
-    "db:push": "supabase db push"
+    "ios": "ng build && cap sync ios && cap open ios"
   },
   "dependencies": {
     "@angular/common": "^22.3.3",
@@ -30,7 +27,6 @@
     "@capacitor/ios": "^9.2.0",
     "@capacitor/status-bar": "^9.0.2",
     "@fontsource/ibm-plex-sans-arabic": "^5.3.1",
-    "@supabase/supabase-js": "^2.120.1",
     "leaflet": "^1.9.4",
     "rxjs": "~7.8.0",
     "tslib": "^2.9.1"
@@ -41,7 +37,6 @@
     "@angular/compiler-cli": "^22.3.3",
     "@capacitor/cli": "^9.2.0",
     "@types/leaflet": "^1.9.23",
-    "supabase": "^3.6.0",
     "typescript": "~6.0.2"
   }
 }

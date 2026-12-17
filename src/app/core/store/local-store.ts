@@ -1,8 +1,8 @@
-// وضع التجربة: كل البيانات في localStorage على نفس الجهاز.
+// كل البيانات بتتحفظ في localStorage على نفس الجهاز.
 import { AUTO_CONFIRM_THRESHOLD, DEFAULT_CENTER } from '../constants';
 import { blobToDataUrl } from '../image';
 import type {
-  Credentials, HistoryEntry, SignUpResult, NewReport, Report, ReportType, Status, Store, User,
+  Credentials, HistoryEntry, NewReport, Report, ReportType, Status, Store, User,
 } from '../models';
 import { startOfToday } from '../utils';
 
@@ -47,7 +47,7 @@ function save(db: DemoDb): void {
   try {
     localStorage.setItem(KEY, JSON.stringify(db));
   } catch {
-    throw new Error('مساحة التخزين خلصت. امسح بيانات التجربة من صفحة المشرف.');
+    throw new Error('مساحة التخزين خلصت. امسح البيانات من صفحة المشرف.');
   }
 }
 
@@ -67,7 +67,6 @@ const newId = () => Math.random().toString(36).slice(2, 10) + Date.now().toStrin
 const copyReports = (db: DemoDb) => db.reports.map((r) => ({ ...r }));
 
 export class LocalStore implements Store {
-  readonly mode = 'demo' as const;
   private listeners = new Set<(r: Report[]) => void>();
   private authCallback: (u: User | null) => void = () => {};
 
@@ -102,11 +101,6 @@ export class LocalStore implements Store {
     db.session = user.uid;
     save(db);
     this.authCallback({ ...user });
-  }
-
-  async signUp(data: Credentials): Promise<SignUpResult> {
-    await this.signIn(data);
-    return { confirmEmail: false };
   }
 
   async signOut(): Promise<void> {

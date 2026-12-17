@@ -7,7 +7,7 @@ const config: CapacitorConfig = {
   backgroundColor: '#141b24',
   plugins: {
     StatusBar: {
-      style: 'DARK', // نص أبيض فوق شريط التطبيق الغامق
+      style: 'DARK', 
       backgroundColor: '#141b24',
     },
   },

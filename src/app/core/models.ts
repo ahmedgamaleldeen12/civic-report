@@ -42,22 +42,13 @@ export interface NewReport {
 
 export interface Credentials {
   name?: string;
-  email?: string;
-  password?: string;
   admin?: boolean;
 }
 
-export interface SignUpResult {
-  /** لو تأكيد الإيميل مفعّل، المستخدم لازم يفتح الإيميل الأول */
-  confirmEmail: boolean;
-}
-
-/** الواجهة المشتركة بين وضع التجربة (localStorage) و Supabase */
+/** واجهة التخزين (localStorage) */
 export interface Store {
-  readonly mode: 'demo' | 'supabase';
   init(onAuth: (user: User | null) => void): void;
   signIn(data: Credentials): Promise<void>;
-  signUp(data: Credentials): Promise<SignUpResult>;
   signOut(): Promise<void>;
   subscribeReports(
     opts: { admin: boolean },
