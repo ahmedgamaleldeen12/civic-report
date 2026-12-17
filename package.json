@@ -13,7 +13,7 @@
     "android": "ng build && cap sync android && cap open android",
     "ios": "ng build && cap sync ios && cap open ios",
     "test": "npm run test:unit && npm run test:e2e",
-    "test:unit": "node --test test/",
+    "test:unit": "node --test \"test/*.test.mjs\"",
     "test:e2e": "ng build && node e2e/run.mjs"
   },
   "dependencies": {
