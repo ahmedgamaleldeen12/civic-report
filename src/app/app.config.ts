@@ -9,9 +9,7 @@ import { BrandTitleStrategy } from './core/title-strategy';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    // روابط #/map زي النسخة القديمة، وبتشتغل جوّه Capacitor من غير إعدادات سيرفر
     provideRouter(routes, withHashLocation(), withComponentInputBinding()),
-    // نستنى نعرف المستخدم مسجّل ولا لأ قبل أول صفحة، عشان الـ guards تشتغل صح
     { provide: TitleStrategy, useClass: BrandTitleStrategy },
     provideAppInitializer(() => inject(AppState).boot()),
   ],

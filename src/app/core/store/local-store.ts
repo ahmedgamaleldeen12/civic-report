@@ -1,4 +1,3 @@
-// كل البيانات بتتحفظ في localStorage على نفس الجهاز.
 import { AUTO_CONFIRM_THRESHOLD, DAILY_LIMIT, MAX_DESC, STATUSES, TYPES } from '../constants';
 import { blobToDataUrl } from '../image';
 import type {
@@ -8,7 +7,6 @@ import { startOfToday } from '../utils';
 
 const KEY = 'shar3na:v1';
 
-/** المستخدم زي ما هو متخزّن: معاه الـ salt والـ hash بتاع كلمة السر */
 interface StoredUser extends User {
   salt?: string;
   passwordHash?: string;
